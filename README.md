@@ -1,100 +1,89 @@
-# Joineazy — Assignment & Review Dashboard
+# Joineazy — Student, Group & Assignment Management (Round 2)
 
-A responsive, role-based Student Assignment & Review Dashboard built with **React**, **TypeScript**, and **Tailwind CSS**.
+A polished, responsive **Student, Group & Assignment Management** web application built with **React**, **TypeScript**, and **Tailwind CSS v4** inside `/frontend`.
 
-## Features
+---
 
-- **Mock Login & Role Switcher**: 2 seeded Admins (Professors) and 5 seeded Students, with a quick user switcher in the header. Each user sees only their own relevant data.
-- **Student View**:
-  - View assigned coursework with title, description, due date, overdue highlighting, status (`Submitted`, `Pending`, `Overdue`), and external Google Drive submission links.
-  - **Two-step submission confirmation**: `Submit Assignment` → `"Yes, I have submitted"` → `Final Confirmation` dialog → status updates to `Submitted`.
-  - Overall progress indicator (e.g. `"3 of 5 submitted"`) with an animated progress bar.
-- **Admin (Professor) View**:
-  - Create, edit, and delete assignments with external Drive links.
-  - Assign each assignment to **All Students** or **Selected Students**.
-  - View every assigned student's submission status (`Submitted` / `Not Submitted`) and a live class completion progress bar.
-  - Strict data isolation: Admins see only the assignments they created.
-- **Search, Filter, Sort & Polish**:
-  - Search by title/description, filter by status or due date, and sort by due date, title, or status.
-  - Dark mode toggle persisted in `localStorage`.
-  - Sensible loading, empty, and error states with a "Reset Demo Data" option.
-  - Keyboard-accessible modals (`Escape` to close, ARIA attributes).
+## Demo Login Details (Both Roles)
+
+All seeded accounts use the password **`password123`** (and one-click autofill pills are also available on the Sign In screen):
+
+| Role | Name | Email | Password | Notes |
+| --- | --- | --- | --- | --- |
+| **Professor** | Dr. Ananya Sharma | `ananya.sharma@joineazy.edu` | `password123` | Teaches `CS301` & `CS305` |
+| **Professor** | Prof. Vikram Mehta | `vikram.mehta@joineazy.edu` | `password123` | Teaches `SE402` |
+| **Student** | Aarav Patel | `aarav.patel@student.joineazy.edu` | `password123` | Group Leader (`Team Alpha` in `CS301`) |
+| **Student** | Diya Nair | `diya.nair@student.joineazy.edu` | `password123` | Group Member (`Team Alpha` in `CS301`), Leader (`Cloud Ninjas` in `SE402`) |
+| **Student** | Kabir Verma | `kabir.verma@student.joineazy.edu` | `password123` | Not in any group in `CS301` (ideal for testing Create/Join Group) |
+
+You can also **Register** a brand-new account as either **Student** or **Professor** directly from the Auth screen.
 
 ---
 
 ## Setup Steps
 
-1. **Install dependencies**:
+1. **Navigate to the `/frontend` directory**:
+   ```bash
+   cd frontend
+   ```
+2. **Install dependencies**:
    ```bash
    npm install
    ```
-2. **Start the development server**:
+3. **Start the development server**:
    ```bash
    npm run dev
    ```
-3. **Run tests**:
+4. **Run tests**:
    ```bash
    npm test
    ```
-4. **Build for production**:
+5. **Build for production**:
    ```bash
    npm run build
    ```
 
 ---
 
-## Folder Structure
+## Component Structure Diagram
 
 ```text
-src/
+frontend/src/
+├── App.tsx                                # JWT session guard, role routing, Toast & state persistence
 ├── components/
-│   ├── admin/
-│   │   ├── AdminAssignmentCard.tsx   # Assignment card with completion bar & student status list
-│   │   ├── AdminDashboard.tsx        # Admin overview, filters, CRUD orchestration
-│   │   └── AssignmentFormModal.tsx   # Create/Edit assignment modal with audience selector
 │   ├── auth/
-│   │   └── LoginScreen.tsx           # Mock login screen with seeded Admins & Students
+│   │   └── AuthScreen.tsx                 # Login & Register forms with validation + demo autofill
 │   ├── common/
-│   │   ├── ConfirmDialog.tsx         # Reusable accessible confirmation modal
-│   │   ├── EmptyState.tsx            # Contextual empty state component
-│   │   ├── ErrorBanner.tsx           # Dismissible error alert with retry action
-│   │   ├── Header.tsx                # App bar, role badge, user switcher, theme toggle, reset
-│   │   ├── LoadingState.tsx          # Skeleton loading indicator
-│   │   └── ProgressBar.tsx           # Accessible progress bar with percentage
-│   └── student/
-│       ├── AssignmentCard.tsx        # Student assignment card with overdue highlighting
-│       ├── StudentDashboard.tsx      # Student progress overview, filters, assignment grid
-│       └── TwoStepSubmitModal.tsx    # Two-step submission confirmation flow
-├── data/
-│   └── seedData.ts                   # Seeded users (2 admins, 5 students) & initial assignments
-├── test/
-│   ├── setup.ts                      # Testing Library setup
-│   └── dashboard.test.tsx            # Component & flow tests
-├── types/
-│   └── index.ts                      # TypeScript interfaces & filter/sort types
-├── utils/
-│   ├── dateUtils.ts                  # Date formatting, overdue & due-soon helpers
-│   └── storage.ts                    # localStorage persistence, error handling, theme & reset
-├── App.tsx                           # Root state management & role routing
-├── index.css                         # Tailwind CSS v4 & custom animations
-└── main.tsx                          # Application entry point
+│   │   ├── ConfirmDialog.tsx              # Accessible confirmation dialog (Escape / backdrop)
+│   │   ├── CourseCard.tsx                 # Reusable course card for Professor & Student dashboards
+│   │   ├── EmptyState.tsx                 # Contextual empty states
+│   │   ├── ErrorBanner.tsx                # Recoverable storage error alert
+│   │   ├── Header.tsx                     # Role badge, theme toggle, reset demo data, logout
+│   │   ├── LoadingState.tsx               # Skeleton loader
+│   │   ├── ProgressBar.tsx                # Animated completion progress bar
+│   │   └── ToastContainer.tsx             # Toast notifications (success, error, info)
+│   ├── admin/ (Professor Flow)
+│   │   ├── ProfessorDashboard.tsx         # Course cards -> Course Assignments page + New Course modal
+│   │   ├── AdminAssignmentCard.tsx        # Individual/Group tracking bar + drill-down list
+│   │   └── AssignmentFormModal.tsx        # Create/Edit assignment (date+time deadline, OneDrive, type)
+│   └── student/ (Student Flow)
+│       ├── StudentDashboard.tsx           # Enrolled courses -> Assignments + Course Group bar
+│       ├── AssignmentCard.tsx             # Individual & Group submission rules + overdue highlights
+│       ├── GroupModal.tsx                 # Create group (become leader) or join existing group
+│       └── TwoStepSubmitModal.tsx         # Two-step acknowledgement ("Yes, I have submitted" -> Confirm)
+├── data/seedData.ts                       # Seeded users, courses, groups, assignments & submissions
+├── types/index.ts                         # TypeScript domain models
+└── utils/
+    ├── auth.ts                            # Simulated JWT creation, verification & logout clearing
+    ├── dateUtils.ts                       # Date+time formatting, overdue checks & relative labels
+    └── storage.ts                         # localStorage persistence & error recovery
 ```
 
 ---
 
-## Component Architecture
+## Key Design Choices
 
-- **`App.tsx`** acts as the single source of truth for `appState` (`assignments` and `submissions`), `currentUserId`, and `theme`. All mutations flow down as callbacks (`onSubmitAssignment`, `onCreateAssignment`, `onUpdateAssignment`, `onDeleteAssignment`) and are persisted synchronously to `localStorage`.
-- **Role-based Views (`StudentDashboard` & `AdminDashboard`)** compute derived views via `useMemo`:
-  - `StudentDashboard` filters assignments to those targeting `'all'` or including the active `student.id`.
-  - `AdminDashboard` filters assignments to those where `createdBy === admin.id`.
-- **Shared Primitives (`common/`)** encapsulate reusable UI patterns (`ConfirmDialog`, `ProgressBar`, `EmptyState`, `LoadingState`, `ErrorBanner`, `Header`) so both dashboards maintain consistent styling, dark-mode support, and accessibility.
-
----
-
-## Key Design Decisions
-
-1. **Normalized `SubmissionsMap` (`submissions[assignmentId][studentId]`)**: Storing submissions separately from assignment metadata keeps assignment edits clean, avoids duplicating student arrays, and makes O(1) lookup for both student cards and admin completion bars straightforward.
-2. **LocalStorage with Safe Fallback**: `storage.ts` wraps `localStorage` reads/writes in `try/catch` and validates parsed JSON shape, surfacing a recoverable `ErrorBanner` if storage is corrupted or unavailable.
-3. **Two-Step Submission Modal**: Separating `"Yes, I have submitted"` (with a direct reminder link to the Drive folder) from `"Final Confirmation"` prevents accidental clicks while keeping the interaction fast and keyboard-accessible.
-4. **Tailwind CSS v4 + Class-based Dark Mode**: Using `@custom-variant dark` allows instant dark/light switching independent of OS settings, while respecting the user's system preference on first visit.
+1. **JWT-Style Session Guard**: `utils/auth.ts` generates and validates a base64url-encoded `header.payload.signature` token in `localStorage`. Protected dashboard and course views require a valid token; logging out immediately clears it.
+2. **Course-Centric Navigation**: Both Professors and Students land on a clean Course Cards dashboard and drill into a specific course's Assignments page, keeping workflows focused and clutter-free.
+3. **Separate Individual vs. Group Submission Maps**: Storing `individualSubmissions[assignmentId][studentId]` separately from `groupSubmissions[assignmentId][groupId]` makes group-leader acknowledgements automatically propagate `"Acknowledged by [Leader] on [date and time]"` to every group member without data duplication.
+4. **Accessible, Responsive UI with Polish**: Built with Tailwind CSS v4 (light & dark themes), toast feedback on every mutation, overdue deadline highlighting, and keyboard-accessible modals.
