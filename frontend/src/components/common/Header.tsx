@@ -3,27 +3,29 @@ import { User } from '../../types';
 
 interface HeaderProps {
   currentUser: User;
-  allUsers: User[];
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
-  onSwitchUser: (userId: string) => void;
   onLogout: () => void;
   onResetDemoData: () => void;
+  onGoHome: () => void;
 }
 
 export function Header({
   currentUser,
-  allUsers,
   theme,
   onToggleTheme,
-  onSwitchUser,
   onLogout,
   onResetDemoData,
+  onGoHome,
 }: HeaderProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/90">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <div className="flex items-center gap-3">
+        <button
+          type="button"
+          onClick={onGoHome}
+          className="flex items-center gap-3 text-left transition-opacity hover:opacity-85"
+        >
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-xs">
             <BookOpenCheck className="h-5 w-5" />
           </div>
@@ -34,51 +36,21 @@ export function Header({
               </span>
               <span
                 className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-                  currentUser.role === 'admin'
+                  currentUser.role === 'professor'
                     ? 'bg-purple-100 text-purple-700 dark:bg-purple-950/70 dark:text-purple-300'
                     : 'bg-sky-100 text-sky-700 dark:bg-sky-950/70 dark:text-sky-300'
                 }`}
               >
-                {currentUser.role === 'admin' ? 'Admin (Professor)' : 'Student'}
+                {currentUser.role === 'professor' ? 'Professor' : 'Student'}
               </span>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Assignment &amp; Review Dashboard
+              {currentUser.name} • {currentUser.department}
             </p>
           </div>
-        </div>
+        </button>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <label htmlFor="quick-user-switcher" className="sr-only">
-            Switch active user
-          </label>
-          <select
-            id="quick-user-switcher"
-            value={currentUser.id}
-            onChange={(e) => onSwitchUser(e.target.value)}
-            aria-label="Switch active user"
-            className="max-w-[200px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-slate-300 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-          >
-            <optgroup label="Admins (Professors)">
-              {allUsers
-                .filter((u) => u.role === 'admin')
-                .map((u) => (
-                  <option key={u.id} value={u.id}>
-                    {u.name} (Admin)
-                  </option>
-                ))}
-            </optgroup>
-            <optgroup label="Students">
-              {allUsers
-                .filter((u) => u.role === 'student')
-                .map((u) => (
-                  <option key={u.id} value={u.id}>
-                    {u.name} (Student)
-                  </option>
-                ))}
-            </optgroup>
-          </select>
-
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={onToggleTheme}
@@ -102,11 +74,11 @@ export function Header({
           <button
             type="button"
             onClick={onLogout}
-            aria-label="Sign out"
+            aria-label="Log out"
             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
           >
             <LogOut className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Sign out</span>
+            <span className="hidden sm:inline">Log out</span>
           </button>
         </div>
       </div>
