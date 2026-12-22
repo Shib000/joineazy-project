@@ -4,12 +4,14 @@ import { Assignment } from '../../types';
 
 interface TwoStepSubmitModalProps {
   assignment: Assignment | null;
+  groupName?: string;
   onConfirm: (assignmentId: string) => void;
   onClose: () => void;
 }
 
 export function TwoStepSubmitModal({
   assignment,
+  groupName,
   onConfirm,
   onClose,
 }: TwoStepSubmitModalProps) {
@@ -32,6 +34,8 @@ export function TwoStepSubmitModal({
 
   if (!assignment) return null;
 
+  const isGroup = assignment.submissionType === 'group';
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
@@ -45,11 +49,9 @@ export function TwoStepSubmitModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">
-              Step {step} of 2
-            </span>
-          </div>
+          <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">
+            Step {step} of 2 {isGroup && groupName ? `• ${groupName}` : ''}
+          </span>
           <button
             type="button"
             onClick={onClose}
@@ -66,19 +68,23 @@ export function TwoStepSubmitModal({
               id="submit-modal-title"
               className="text-lg font-semibold text-slate-900 dark:text-slate-100"
             >
-              Confirm External Upload
+              Confirm OneDrive Upload
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-              Before marking <span className="font-semibold text-slate-900 dark:text-white">{assignment.title}</span> as submitted, please ensure you have uploaded your work to the Google Drive link.
+              Before acknowledging{' '}
+              <span className="font-semibold text-slate-900 dark:text-white">
+                {assignment.title}
+              </span>
+              {isGroup && groupName ? ` on behalf of ${groupName}` : ''}, please confirm that your files are uploaded to the OneDrive link.
             </p>
 
             <a
-              href={assignment.driveLink}
+              href={assignment.oneDriveLink}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
             >
-              Open Drive Submission Folder
+              Open OneDrive Submission Folder
               <ExternalLink className="h-3.5 w-3.5" />
             </a>
 
@@ -111,11 +117,9 @@ export function TwoStepSubmitModal({
               </h3>
             </div>
             <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-              Are you sure you want to finalize your submission for{' '}
-              <span className="font-semibold text-slate-900 dark:text-white">
-                {assignment.title}
-              </span>
-              ? Your status will immediately change to <span className="font-semibold">Submitted</span>.
+              {isGroup
+                ? `As the group leader of ${groupName ?? 'your group'}, confirming will mark this assignment as submitted for all group members.`
+                : `Are you sure you want to finalize your submission for "${assignment.title}"? Your acknowledgement timestamp will be recorded.`}
             </p>
 
             <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
