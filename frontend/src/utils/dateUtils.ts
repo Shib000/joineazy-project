@@ -1,63 +1,59 @@
 /**
- * Returns today's date as YYYY-MM-DD in local time.
+ * Returns current local date-time in YYYY-MM-DDTHH:mm format for datetime-local inputs.
  */
-export function getTodayISO(): string {
+export function getNowDateTimeLocal(): string {
   const now = new Date();
   const year = now.getFullYear();
   const month = String(now.getMonth() + 1).padStart(2, '0');
   const day = String(now.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
+  const hours = String(now.getHours()).padStart(2, '0');
+  const minutes = String(now.getMinutes()).padStart(2, '0');
+  return `${year}-${month}-${day}T${hours}:${minutes}`;
 }
 
 /**
- * Checks whether an assignment due date is strictly in the past (before today).
+ * Checks whether an assignment deadline (YYYY-MM-DDTHH:mm) is strictly in the past.
  */
-export function isPastDue(dueDate: string): boolean {
-  if (!dueDate) return false;
-  return dueDate < getTodayISO();
+export function isPastDeadline(deadline: string): boolean {
+  if (!deadline) return false;
+  const target = new Date(deadline);
+  if (Number.isNaN(target.getTime())) return false;
+  return target.getTime() < Date.now();
 }
 
 /**
- * Checks whether a due date is within the next `days` days (inclusive of today).
+ * Formats a YYYY-MM-DDTHH:mm or ISO timestamp into e.g. "Dec 25, 2026, 11:59 PM".
  */
-export function isDueWithinDays(dueDate: string, days: number): boolean {
-  if (!dueDate) return false;
-  const today = getTodayISO();
-  if (dueDate < today) return false;
-
-  const target = new Date(`${dueDate}T00:00:00`);
-  const now = new Date(`${today}T00:00:00`);
-  const diffDays = Math.ceil((target.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-  return diffDays <= days;
-}
-
-/**
- * Formats a YYYY-MM-DD date string into a readable format like "Dec 21, 2026".
- */
-export function formatDate(dateStr: string): string {
-  if (!dateStr) return 'No due date';
-  const date = new Date(`${dateStr}T00:00:00`);
-  if (Number.isNaN(date.getTime())) return dateStr;
-  return date.toLocaleDateString('en-US', {
+export function formatDateTime(dateTimeStr: string): string {
+  if (!dateTimeStr) return 'No deadline';
+  const date = new Date(dateTimeStr);
+  if (Number.isNaN(date.getTime())) return dateTimeStr;
+  return date.toLocaleString('en-US', {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
   });
 }
 
 /**
- * Returns a human-friendly relative label for a due date.
+ * Returns a human-friendly relative label for a deadline.
  */
-export function getRelativeDueLabel(dueDate: string): string {
-  if (!dueDate) return '';
-  const today = getTodayISO();
-  const target = new Date(`${dueDate}T00:00:00`);
-  const now = new Date(`${today}T00:00:00`);
-  const diffDays = Math.round((target.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+export function getRelativeDeadlineLabel(deadline: string): string {
+  if (!deadline) return '';
+  const target = new Date(deadline);
+  if (Number.isNaN(target.getTime())) return '';
 
-  if (diffDays < -1) return `${Math.abs(diffDays)} days overdue`;
-  if (diffDays === -1) return '1 day overdue';
-  if (diffDays === 0) return 'Due today';
-  if (diffDays === 1) return 'Due tomorrow';
-  return `Due in ${diffDays} days`;
+  const diffMs = target.getTime() - Date.now();
+  const absHours = Math.round(Math.abs(diffMs) / (1000 * 60 * 60));
+  const absDays = Math.round(Math.abs(diffMs) / (1000 * 60 * 60 * 24));
+
+  if (diffMs < 0) {
+    if (absHours < 24) return `${Math.max(1, absHours)}h overdue`;
+    return `${absDays}d overdue`;
+  }
+  if (absHours < 24) return `Due in ${Math.max(1, absHours)}h`;
+  if (absDays === 1) return 'Due tomorrow';
+  return `Due in ${absDays} days`;
 }
